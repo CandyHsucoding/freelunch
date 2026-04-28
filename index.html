@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>高雄市115學年度免費午餐政策：實務疑義互動儀表板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #FAFAF9; color: #292524; }
+        .chart-container { position: relative; width: 100%; max-width: 500px; margin-left: auto; margin-right: auto; height: 350px; max-height: 400px; }
+        @media (max-width: 640px) { .chart-container { height: 280px; } }
+        .tab-btn.active { background-color: #0d9488; color: white; border-color: #0d9488; }
+        .tab-btn { transition: all 0.2s ease-in-out; }
+        .fade-in { animation: fadeIn 0.3s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+<!-- Chosen Palette: Warm Neutral & Teal (Stone-50 background, Teal-600 accents, Amber-500 highlights for a calm, professional, and readable government/education dashboard feel) -->
+<!-- Application Structure Plan: Dashboard approach. Top section provides context and a high-level quantitative view (Donut chart of issue categories) to show where the most confusion lies. The middle section is an interactive explorer (tabbed interface) allowing users to drill down into specific questions without cognitive overload. The bottom section highlights the actionable requests to the Education Bureau. This structure transforms a dense table into an intuitive narrative flow: Context -> Scope of Problem -> Detailed Queries -> Actionable Solutions. -->
+<!-- Visualization & Content Choices: 1. Goal: Show volume/focus of concerns -> Method: Chart.js Donut Chart -> Justification: Quickly communicates that 'Refunds' and 'Targets' are the biggest pain points. 2. Goal: Organize dense Q&A text -> Method: Interactive Tabbed Layout (Vanilla JS) -> Justification: Prevents endless scrolling, allows focused reading per category. NO SVG or Mermaid used, all icons are Unicode or CSS-styled HTML. -->
+<!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <header class="bg-teal-700 text-white shadow-md py-8 px-4">
+        <div class="max-w-6xl mx-auto">
+            <h1 class="text-3xl md:text-4xl font-bold mb-3 tracking-wide">高雄市115學年度免費午餐政策</h1>
+            <p class="text-teal-100 text-lg font-medium">營養師組員實務執行疑義・互動解析儀表板</p>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl mx-auto px-4 py-8 space-y-12 w-full">
+
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 p-6 md:p-8">
+            <div class="mb-6">
+                <h2 class="text-2xl font-bold text-stone-800 border-b-4 border-amber-400 inline-block pb-1 mb-4">政策推行現況與疑義分佈</h2>
+                <p class="text-stone-600 leading-relaxed">
+                    本區塊旨在呈現免費午餐政策於校園第一線執行時，基層營養師所面臨的核心疑慮分佈。透過視覺化圖表，可快速掌握各類行政與制度問題的比重。數據顯示，超過三成的問題集中於「退費與核銷機制」，凸顯基層對於例外狀況處理標準的迫切需求。點擊圖表或下方區塊可進一步探索。
+                </p>
+            </div>
+            
+            <div class="flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="w-full md:w-1/2">
+                    <div class="bg-stone-50 p-6 rounded-xl border border-stone-100">
+                        <h3 class="text-lg font-semibold text-stone-700 mb-4 text-center">各類別提問數量佔比</h3>
+                        <div class="chart-container">
+                            <canvas id="issueChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="w-full md:w-1/2 space-y-4">
+                    <div class="bg-teal-50 border-l-4 border-teal-600 p-4 rounded-r-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xl">&#128202;</span>
+                            <h4 class="font-bold text-teal-800">總計提問數</h4>
+                        </div>
+                        <p class="text-3xl font-black text-teal-700">18 <span class="text-sm font-normal text-teal-600">項核心疑義</span></p>
+                    </div>
+                    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xl">&#9888;</span>
+                            <h4 class="font-bold text-amber-800">最大痛點區</h4>
+                        </div>
+                        <p class="text-lg font-bold text-amber-700">退費與核銷機制 <span class="text-sm font-normal text-amber-600">(佔比 33%)</span></p>
+                        <p class="text-sm text-stone-600 mt-1">涵蓋校隊外出、請假、停課等多種例外情境的標準不一。</p>
+                    </div>
+                     <div class="bg-blue-50 border-l-4 border-blue-500 p-4 rounded-r-lg">
+                        <div class="flex items-center gap-2 mb-1">
+                            <span class="text-xl">&#128101;</span>
+                            <h4 class="font-bold text-blue-800">次要關注點</h4>
+                        </div>
+                        <p class="text-lg font-bold text-blue-700">補助對象與收費 <span class="text-sm font-normal text-blue-600">(佔比 22%)</span></p>
+                        <p class="text-sm text-stone-600 mt-1">附幼、高中部、教職員工及素食者之計價與補貼差異。</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-white rounded-2xl shadow-sm border border-stone-200 overflow-hidden">
+            <div class="p-6 md:p-8 border-b border-stone-100 bg-stone-50">
+                <h2 class="text-2xl font-bold text-stone-800 border-b-4 border-teal-500 inline-block pb-1 mb-4">具體問題探索器</h2>
+                <p class="text-stone-600 leading-relaxed">
+                    本區塊收錄了會議前彙整的所有具體問題。請點擊左側（或上方）的類別標籤，右側將動態顯示該類別下營養師們提出的詳細情境與疑慮。此互動設計旨在幫助教育局長官與相關人員逐一檢視實務細節，作為制定配套規範的依據。
+                </p>
+            </div>
+            
+            <div class="flex flex-col lg:flex-row">
+                <div class="lg:w-1/3 bg-stone-50 p-4 lg:p-6 border-r border-stone-200 flex lg:flex-col gap-2 overflow-x-auto lg:overflow-visible" id="tabContainer">
+                </div>
+                
+                <div class="lg:w-2/3 p-6 lg:p-8 bg-white min-h-[400px]" id="contentContainer">
+                </div>
+            </div>
+        </section>
+
+        <section class="bg-teal-800 rounded-2xl shadow-lg p-6 md:p-10 text-white relative overflow-hidden">
+            <div class="absolute top-0 right-0 opacity-10 text-9xl transform translate-x-4 -translate-y-8">&#128161;</div>
+            <div class="relative z-10">
+                <h2 class="text-2xl md:text-3xl font-bold mb-6 flex items-center gap-3">
+                    <span>&#128204;</span> 建請局端協助三大核心事項
+                </h2>
+                <p class="text-teal-100 mb-8 max-w-3xl leading-relaxed">
+                    為確保政策於115學年度順利落地，減輕學校行政負擔並避免家長爭議，基層營養師團隊強烈建議教育局優先處理以下三大關鍵行政配套：
+                </p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-teal-700/50 backdrop-blur border border-teal-600 p-6 rounded-xl hover:bg-teal-700 transition-colors">
+                        <div class="text-4xl mb-4">&#128207;</div>
+                        <h3 class="text-xl font-bold text-amber-300 mb-2">1. 制定統一指引</h3>
+                        <p class="text-teal-50 leading-relaxed text-sm">
+                            明訂全市一致的「退費與核銷標準」。明確界定請假天數、外出參賽、停課等特殊狀況的經費處理方式（退還局端、退現金或核銷）。
+                        </p>
+                    </div>
+                    
+                    <div class="bg-teal-700/50 backdrop-blur border border-teal-600 p-6 rounded-xl hover:bg-teal-700 transition-colors">
+                        <div class="text-4xl mb-4">&#128196;</div>
+                        <h3 class="text-xl font-bold text-amber-300 mb-2">2. 提供公版表單</h3>
+                        <p class="text-teal-50 leading-relaxed text-sm">
+                            因應體質過敏或家長特殊需求，統一發布官方版「不訂餐同意書」及相關行政表單，讓各校有統一法源與格式依循，降低行政風險。
+                        </p>
+                    </div>
+
+                    <div class="bg-teal-700/50 backdrop-blur border border-teal-600 p-6 rounded-xl hover:bg-teal-700 transition-colors">
+                        <div class="text-4xl mb-4">&#128176;</div>
+                        <h3 class="text-xl font-bold text-amber-300 mb-2">3. 明確收費原則</h3>
+                        <p class="text-teal-50 leading-relaxed text-sm">
+                            明確規範非補助對象（附幼、高中部、教職員）的收費金額與供餐標準。同時釐清素食餐費若高於補助額度時，差額的補貼或自付機制。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-stone-800 text-stone-400 py-6 text-center text-sm">
+        <p>資料來源：高雄市115學年度免費午餐政策營養師組員問題統整表 | 本儀表板為政策溝通與資訊架構呈現之用</p>
+    </footer>
+
+    <script>
+        const reportData = [
+            {
+                id: 'cat-1',
+                title: '一、退費與核銷機制',
+                count: 6,
+                items: [
+                    { title: '校隊／競賽外出供餐處理', desc: '學生因校隊或體育競賽外出未在校用餐時，是否需辦理午餐費退費？或改採由帶隊教師檢附餐費收據辦理核銷？是否可退現金供教師彈性運用？' },
+                    { title: '團體外出用餐', desc: '學生團體外出（如比賽、活動）仍有實際用餐（外食或由學校代購），此情形是否視為已供餐？是否仍需退費或改為核銷機制？' },
+                    { title: '學生請假退費', desc: '學生請假未用餐，是否需辦理午餐費退費（繳回教育局）？是否比照現行「請假3日以上退費75%」之規定辦理？' },
+                    { title: '停課期間退費', desc: '班級因故停課（如腸病毒停課）未供餐時，是否需辦理午餐費退費（繳回教育局）？' },
+                    { title: '戶外教學退費', desc: '學生參加戶外教學未在校用餐時，是否需辦理退費（繳回教育局）？' },
+                    { title: '退費標準一致性', desc: '未來是否統一訂定全市一致之退費或不退費標準，以利各校遵循？' }
+                ]
+            },
+            {
+                id: 'cat-2',
+                title: '二、經費補助與撥付',
+                count: 2,
+                items: [
+                    { title: '午餐補助金額', desc: '午餐補助是否依各校原訂餐費標準撥付，或統一採全市一致補助金額？' },
+                    { title: '三章一Q政策', desc: '免費午餐政策是否需配合申請或納入三章一Q食材補助機制？' }
+                ]
+            },
+            {
+                id: 'cat-3',
+                title: '三、補助對象與收費',
+                count: 4,
+                items: [
+                    { title: '補助適用對象', desc: '本政策補助對象是否僅限國中、小學生？' },
+                    { title: '非補助對象供餐', desc: '同校供餐之附設幼兒園、高中部或教職員工，是否不納入補助？其餐費收取方式與金額如何訂定？' },
+                    { title: '收費差異處理', desc: '若非補助對象收費金額與政府補助金額不同，是否需調整供餐內容或價格？' },
+                    { title: '素食餐費差額', desc: '素食餐費高於一般餐費（如95元/餐），若政府補助金額低於實際成本，是否由學生補差額？或有其他補助方式？' }
+                ]
+            },
+            {
+                id: 'cat-4',
+                title: '四、特殊需求與不訂餐',
+                count: 3,
+                items: [
+                    { title: '不訂餐學生管理', desc: '對於因過敏、體質或家長需求而未訂學校午餐之學生，是否需填具「不訂餐同意書」？' },
+                    { title: '同意書格式', desc: '「不訂餐同意書」是否有教育局統一格式可供各校使用？' },
+                    { title: '特殊需求補助', desc: '因故無法食用學校午餐者（如自學、特殊飲食需求），是否有替代補助機制？是否可比照寒暑假「安心餐券」辦理？' }
+                ]
+            },
+            {
+                id: 'cat-5',
+                title: '五、制度設計與執行',
+                count: 2,
+                items: [
+                    { title: '外食與校內供餐公平性', desc: '學生因外出或選擇外食，是否影響免費午餐資源分配公平性？是否需訂定相關規範？' },
+                    { title: '經費使用原則', desc: '免費午餐經費是否限定用於「學校供餐」，或可彈性運用於外食或其他形式供餐？' }
+                ]
+            },
+            {
+                id: 'cat-6',
+                title: '六、其他',
+                count: 1,
+                items: [
+                    { title: '國立學校適用性', desc: '國立學校（如國立高中）是否納入高雄市免費午餐補助範圍？或另有規範？' }
+                ]
+            }
+        ];
+
+        let activeTabId = reportData[0].id;
+
+        function initChart() {
+            const ctx = document.getElementById('issueChart').getContext('2d');
+            const labels = reportData.map(d => d.title.split('、')[1] || d.title);
+            const data = reportData.map(d => d.count);
+
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        data: data,
+                        backgroundColor: [
+                            '#f59e0b', 
+                            '#3b82f6', 
+                            '#10b981', 
+                            '#8b5cf6', 
+                            '#ec4899', 
+                            '#64748b'  
+                        ],
+                        borderWidth: 2,
+                        borderColor: '#ffffff',
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right',
+                            labels: {
+                                font: { family: "'Noto Sans TC', sans-serif", size: 13 },
+                                color: '#444'
+                            }
+                        },
+                        tooltip: {
+                            bodyFont: { family: "'Noto Sans TC', sans-serif" },
+                            titleFont: { family: "'Noto Sans TC', sans-serif" }
+                        }
+                    },
+                    cutout: '65%'
+                }
+            });
+        }
+
+        function renderTabs() {
+            const tabContainer = document.getElementById('tabContainer');
+            tabContainer.innerHTML = '';
+
+            reportData.forEach(cat => {
+                const btn = document.createElement('button');
+                btn.className = `tab-btn text-left px-4 py-3 rounded-lg border text-sm font-bold whitespace-nowrap lg:whitespace-normal flex justify-between items-center ${cat.id === activeTabId ? 'active shadow-md' : 'border-stone-200 text-stone-600 hover:bg-stone-100 hover:border-stone-300'}`;
+                
+                const titleSpan = document.createElement('span');
+                titleSpan.textContent = cat.title;
+                
+                const badgeSpan = document.createElement('span');
+                badgeSpan.className = `ml-2 px-2 py-0.5 rounded-full text-xs ${cat.id === activeTabId ? 'bg-white text-teal-800' : 'bg-stone-200 text-stone-600'}`;
+                badgeSpan.textContent = cat.count;
+
+                btn.appendChild(titleSpan);
+                btn.appendChild(badgeSpan);
+                
+                btn.onclick = () => {
+                    activeTabId = cat.id;
+                    renderTabs();
+                    renderContent();
+                };
+                tabContainer.appendChild(btn);
+            });
+        }
+
+        function renderContent() {
+            const contentContainer = document.getElementById('contentContainer');
+            const activeData = reportData.find(c => c.id === activeTabId);
+            
+            contentContainer.innerHTML = '';
+            
+            const header = document.createElement('div');
+            header.className = 'mb-6 pb-4 border-b border-stone-100 fade-in';
+            header.innerHTML = `
+                <h3 class="text-2xl font-bold text-teal-800 flex items-center gap-2">
+                    <span class="text-teal-600 text-3xl">&#9632;</span> ${activeData.title}
+                </h3>
+                <p class="text-stone-500 mt-2 text-sm">共 ${activeData.count} 項具體提問</p>
+            `;
+            contentContainer.appendChild(header);
+
+            const list = document.createElement('div');
+            list.className = 'space-y-4 fade-in';
+
+            activeData.items.forEach(item => {
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'bg-stone-50 p-5 rounded-xl border border-stone-200 hover:shadow-md transition-shadow hover:border-teal-300';
+                itemDiv.innerHTML = `
+                    <div class="flex items-start gap-3">
+                        <div class="mt-1 bg-teal-100 text-teal-700 w-6 h-6 rounded-full flex items-center justify-center font-bold flex-shrink-0">Q</div>
+                        <div>
+                            <h4 class="text-lg font-bold text-stone-800 mb-2">${item.title}</h4>
+                            <p class="text-stone-600 leading-relaxed">${item.desc}</p>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(itemDiv);
+            });
+
+            contentContainer.appendChild(list);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initChart();
+            renderTabs();
+            renderContent();
+        });
+    </script>
+</body>
+</html>
